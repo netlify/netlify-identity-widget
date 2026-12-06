@@ -5,6 +5,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 defaults:
   run:
     shell: bash
@@ -14,10 +17,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Install FOSSA CLI
+        env:
+          # Bump both together: the script is fetched at this commit and
+          # installs this release. The commit is the v3.23.0 tag.
+          FOSSA_CLI_VERSION: v3.23.0
+          FOSSA_CLI_SHA: d560b9810deb9f4a521b7977d836c354d7a72b44
         run: |
-          curl -H 'Cache-Control: no-cache' https://raw.githubusercontent.com/fossas/fossa-cli/master/install-latest.sh | bash
+          curl -fsSL "https://raw.githubusercontent.com/fossas/fossa-cli/${FOSSA_CLI_SHA}/install-latest.sh" | bash -s -- "${FOSSA_CLI_VERSION}"
       - name: Analyze dependencies
         run: fossa analyze
         env:

@@ -5,24 +5,32 @@ on:
     tags:
       - 'v*'
 
+permissions: {}
+
 jobs:
   release:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      id-token: write
+      contents: write # needed by the 'Commit and push releases' step (git push)
+      id-token: write # needed by npm publish (trusted publishing over OIDC)
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          # the 'Commit and push releases' step pushes with this token
+          persist-credentials: true
 
       - name: Use Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-          cache: 'npm'
           registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+
+      # Use the npm version pinned in package.json#packageManager
+      - name: Enable Corepack
+        run: corepack enable npm
 
       - name: Install dependencies
         run: npm ci
@@ -39,19 +47,21 @@ jobs:
           echo "major=$MAJOR" >> $GITHUB_OUTPUT
 
       - name: Copy to releases folder
+        env:
+          MAJOR: ${{ steps.version.outputs.major }}
         run: |
-          mkdir -p releases/v${{ steps.version.outputs.major }}
-          cp -r build/* releases/v${{ steps.version.outputs.major }}/
+          mkdir -p "releases/v${MAJOR}"
+          cp -r build/* "releases/v${MAJOR}/"
 
       - name: Commit and push releases
+        env:
+          MAJOR: ${{ steps.version.outputs.major }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add releases/
-          git commit -m "chore: update releases/v${{ steps.version.outputs.major }} for ${{ github.ref_name }}"
+          git commit -m "chore: update releases/v${MAJOR} for ${GITHUB_REF_NAME}"
           git push origin HEAD:main
 
       - name: Publish to npm
         run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

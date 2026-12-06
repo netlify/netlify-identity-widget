@@ -19,7 +19,7 @@ export interface Settings {
   external_labels?: Record<string, string>;
 }
 
-export interface Modal {
+interface Modal {
   page: ModalPage;
   isOpen: boolean;
   logo: boolean;
