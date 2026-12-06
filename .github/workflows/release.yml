@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write # needed by the 'Commit and push releases' step (git push)
-      id-token: write # needed by npm publish (provenance / trusted publishing)
+      id-token: write # needed by npm publish (trusted publishing over OIDC)
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -65,5 +65,3 @@ jobs:
 
       - name: Publish to npm
         run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
