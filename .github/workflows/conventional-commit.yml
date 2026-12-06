@@ -14,7 +14,8 @@ jobs:
         with:
           persist-credentials: false
       - name: Install Dependencies
-        run: npm ci
+        # only the commitlint config is needed; run no lifecycle scripts
+        run: npm ci --ignore-scripts
       - uses: JulienKode/pull-request-name-linter-action@8dab22a5f84b07c565ba473f505b0bc5406924dc # v20.5.0
         with:
           configuration-path: ./commitlint.config.cjs
