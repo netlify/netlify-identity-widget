@@ -5,20 +5,24 @@ on:
     branches:
       - main
 
-permissions:
-  contents: write
-  pull-requests: write
+# release-please runs with the GitHub App token generated below, so the
+# default token needs nothing.
+permissions: {}
 
 jobs:
   release-please:
     runs-on: ubuntu-latest
     steps:
-      - uses: navikt/github-app-token-generator@757386febfca7206eca81593f81558cd99bcee12
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: get-token
         with:
-          private-key: ${{ secrets.TOKENS_PRIVATE_KEY }}
           app-id: ${{ secrets.TOKENS_APP_ID }}
-      - uses: googleapis/release-please-action@v4.4.1
+          private-key: ${{ secrets.TOKENS_PRIVATE_KEY }}
+          # what release-please needs: push the release branch, tag and
+          # release (contents); open and label the release PR (pull-requests)
+          permission-contents: write
+          permission-pull-requests: write
+      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         with:
           release-type: node
           token: ${{ steps.get-token.outputs.token }}
