@@ -96,7 +96,7 @@ git commit -m "fix: resolve authentication timeout issue"
 
 ```bash
 # Build and copy to releases folder
-yarn release
+npm run build && cp -r build/* releases/
 ```
 
 This is typically only needed for debugging - normal releases go through release-please.

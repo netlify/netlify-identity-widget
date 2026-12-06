@@ -5,25 +5,23 @@ please read the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Setup
 
-> Install yarn on your system: https://yarnpkg.com/en/docs/install
-
 ```sh
 $ git clone https://github.com/netlify/netlify-identity-widget
 $ cd netlify-identity-widget
-$ yarn
+$ npm install
 ```
 
 ## Building
 
 ```sh
-$ yarn build
+$ npm run build
 ```
 
 
 ## Running the server
 
 ```sh
-$ yarn dev
+$ npm run dev
 ```
 
 ## Pull Requests
