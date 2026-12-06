@@ -7,21 +7,26 @@ on:
       # e.g., releases/beta/2.0.0 -> publishes 2.0.0-beta.1, 2.0.0-beta.2, etc.
       - releases/*/*
 
+permissions: {}
+
 jobs:
   prerelease:
     runs-on: ubuntu-latest
     permissions:
-      id-token: write
-      contents: write
+      id-token: write # needed by npm publish (provenance / trusted publishing)
+      contents: write # needed by the 'Commit and push' step (git push)
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # the 'Commit and push' step pushes with this token
+          persist-credentials: true
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-          cache: npm
           registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
 
       - name: Install dependencies
         run: npm ci
@@ -29,23 +34,28 @@ jobs:
       - name: Extract tag and version
         id: extract
         run: |
-          ref=${{ github.ref }}
-          branch=${ref#refs/heads/}
+          branch=${GITHUB_REF#refs/heads/}
           tag_version=${branch#releases/}
           tag=${tag_version%/*}
           version=${tag_version##*/}
           major=${version%%.*}
-          echo "tag=${tag}" >> $GITHUB_OUTPUT
-          echo "version=${version}" >> $GITHUB_OUTPUT
-          echo "major=${major}" >> $GITHUB_OUTPUT
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "major=${major}" >> "$GITHUB_OUTPUT"
+          echo "full_version=${version}-${tag}.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
 
       - name: Log versions
+        env:
+          TAG: ${{ steps.extract.outputs.tag }}
+          VERSION: ${{ steps.extract.outputs.version }}
+          MAJOR: ${{ steps.extract.outputs.major }}
+          FULL_VERSION: ${{ steps.extract.outputs.full_version }}
         run: |
-          echo "tag=${{ steps.extract.outputs.tag }}"
-          echo "version=${{ steps.extract.outputs.version }}"
-          echo "major=${{ steps.extract.outputs.major }}"
-          echo "run_number=${{ github.run_number }}"
-          echo "full_version=${{ steps.extract.outputs.version }}-${{ steps.extract.outputs.tag }}.${{ github.run_number }}"
+          echo "tag=${TAG}"
+          echo "version=${VERSION}"
+          echo "major=${MAJOR}"
+          echo "run_number=${GITHUB_RUN_NUMBER}"
+          echo "full_version=${FULL_VERSION}"
 
       - name: Setup git user
         run: |
@@ -53,23 +63,31 @@ jobs:
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
 
       - name: Run npm version
-        run: npm version ${{ steps.extract.outputs.version }}-${{ steps.extract.outputs.tag }}.${{ github.run_number }} --allow-same-version --no-git-tag-version
+        env:
+          FULL_VERSION: ${{ steps.extract.outputs.full_version }}
+        run: npm version "${FULL_VERSION}" --allow-same-version --no-git-tag-version
 
       - name: Build
         run: npm run build
 
       - name: Copy to releases folder
+        env:
+          TAG: ${{ steps.extract.outputs.tag }}
+          MAJOR: ${{ steps.extract.outputs.major }}
         run: |
-          mkdir -p releases/v${{ steps.extract.outputs.major }}-${{ steps.extract.outputs.tag }}
-          cp -r build/* releases/v${{ steps.extract.outputs.major }}-${{ steps.extract.outputs.tag }}/
+          mkdir -p "releases/v${MAJOR}-${TAG}"
+          cp -r build/* "releases/v${MAJOR}-${TAG}/"
 
       - name: Commit and push
+        env:
+          FULL_VERSION: ${{ steps.extract.outputs.full_version }}
         run: |
           git add -A
-          git commit -m "chore: prerelease ${{ steps.extract.outputs.version }}-${{ steps.extract.outputs.tag }}.${{ github.run_number }}"
+          git commit -m "chore: prerelease ${FULL_VERSION}"
           git push
 
       - name: Publish to npm
-        run: npm publish --tag=${{ steps.extract.outputs.tag }}
+        run: npm publish --tag="${TAG}"
         env:
+          TAG: ${{ steps.extract.outputs.tag }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
