@@ -32,7 +32,6 @@ export type Locale =
   | "nl"
   | "sv"
   | "sw";
-export type TranslationKey = keyof typeof en;
 
 export const defaultLocale: Locale = "en";
 const translations: Record<Locale, Record<string, string>> = {
