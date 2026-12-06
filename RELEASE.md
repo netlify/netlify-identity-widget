@@ -59,24 +59,23 @@ Built assets are deployed to Netlify and served from versioned folders:
 
 Deploy previews copy build artifacts to `releases/` temporarily so the preview works. This doesn't affect production.
 
-## Prereleases
+## Preview Releases
 
-For beta/alpha/rc releases:
+Prereleases are not published to npm. Every pull request, and every push to `main`, gets a preview build from [pkg.pr.new](https://pkg.pr.new) instead:
 
-1. Create a branch: `releases/<tag>/<version>` (e.g., `releases/beta/2.0.0`)
-2. Push to the branch
-3. The prerelease workflow automatically:
-   - Builds with version `2.0.0-beta.{run_number}`
-   - Copies to `releases/v2-beta/`
-   - Publishes to npm with `--tag=beta`
+1. Open a pull request
+2. The "Preview release" workflow builds the package and uploads it to pkg.pr.new
+3. A comment on the pull request gives the install command, for example:
 
-### Example Prerelease Branches
+   ```bash
+   npm install https://pkg.pr.new/netlify-identity-widget@<pr-number>
+   ```
 
-| Branch | npm Tag | CDN Folder | Version |
-|--------|---------|------------|---------|
-| `releases/beta/2.0.0` | `beta` | `v2-beta` | `2.0.0-beta.1`, `2.0.0-beta.2`, ... |
-| `releases/alpha/2.0.0` | `alpha` | `v2-alpha` | `2.0.0-alpha.1`, `2.0.0-alpha.2`, ... |
-| `releases/rc/2.0.0` | `rc` | `v2-rc` | `2.0.0-rc.1`, `2.0.0-rc.2`, ... |
+Preview builds have the version `0.0.0-preview-<sha>`. They never reach the npm registry and need no npm token.
+
+A preview is installed from a URL, which npm 12 and newer block by default. Add `--allow-remote=root` to the install command there.
+
+To try the built widget script from a pull request in a browser, use its Netlify deploy preview (see above).
 
 ## Local Development
 
