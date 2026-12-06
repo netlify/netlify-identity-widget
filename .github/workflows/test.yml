@@ -30,6 +30,10 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: 'npm'
 
+      # Use the npm version pinned in package.json#packageManager
+      - name: Enable Corepack
+        run: corepack enable npm
+
       - name: Install dependencies
         run: npm ci
 
