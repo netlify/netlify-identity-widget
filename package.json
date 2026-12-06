@@ -37,6 +37,7 @@
     "knip": "^6.50.0",
     "mobx": "^6.15.0",
     "npm-run-all2": "^8.0.0",
+    "pkg-pr-new": "0.0.95",
     "postcss": "^8.4.0",
     "postcss-import": "^16.0.0",
     "postcss-nested": "^7.0.0",
