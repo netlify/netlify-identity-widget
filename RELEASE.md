@@ -95,8 +95,9 @@ git commit -m "fix: resolve authentication timeout issue"
 ### Manual Release (if needed)
 
 ```bash
-# Build and copy to releases folder
-yarn release
+# Build and copy to the releases folder for the current major version
+major=$(node -p "require('./package.json').version.split('.')[0]")
+npm run build && mkdir -p releases/v$major && cp -r build/* releases/v$major/
 ```
 
 This is typically only needed for debugging - normal releases go through release-please.
