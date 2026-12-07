@@ -97,9 +97,10 @@ git commit -m "fix: resolve authentication timeout issue"
 This will not publish to npm but can produce a release for you to use locally.
 
 ```bash
-# Build and copy to the releases folder for the current major version
-major=$(node -p "require('./package.json').version.split('.')[0]")
-npm run build && mkdir -p releases/v$major && cp -r build/* releases/v$major/
+# Build and copy to a scratch folder, leaving the published releases/v{major}/ untouched
+npm run build && mkdir -p releases/unreleased && cp -r build/* releases/unreleased/
 ```
+
+`releases/unreleased/` is gitignored, so it never reaches the CDN.
 
 This is typically only needed for debugging - normal releases go through release-please.
