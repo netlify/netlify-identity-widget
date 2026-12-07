@@ -1,0 +1,44 @@
+name: Preview release
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview-release:
+    name: Publish preview package
+    runs-on: ubuntu-slim
+    permissions:
+      contents: read # needed by actions/checkout
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Use Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      # Use the npm version pinned in package.json#packageManager
+      - name: Enable Corepack
+        run: corepack enable npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      # Uploads to pkg.pr.new, not to npm. No token: the pkg.pr.new GitHub
+      # App on the repository is what authorises the upload.
+      - name: Publish preview
+        run: npm exec -- pkg-pr-new publish --previewVersion # zizmor: ignore[use-trusted-publishing]

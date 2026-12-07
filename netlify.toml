@@ -3,6 +3,8 @@
 
   [build.environment]
     NODE_VERSION = "20"
+    # keep in step with package.json#packageManager
+    NPM_VERSION = "11.21.3"
 
 # Production: just build, don't update releases/ (protected by GitHub Action)
 [context.production]
