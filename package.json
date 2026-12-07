@@ -71,12 +71,12 @@
     "dev": "vite",
     "format": "prettier --write 'src/**/*.{js,ts,tsx}' '*.{js,ts}'",
     "format-check": "prettier --check 'src/**/*.{js,ts,tsx}' '*.{js,ts}'",
+    "knip": "knip",
+    "lint": "eslint src",
     "prebuild": "node -e \"fs.rmSync('build', { recursive: true, force: true })\"",
     "prepare": "husky",
-    "lint": "eslint src",
     "test": "run-s lint format-check test:unit",
     "test:unit": "vitest run",
-    "test:unit:watch": "vitest",
-    "knip": "knip"
+    "test:unit:watch": "vitest"
   }
 }
