@@ -1,7 +1,12 @@
 {
-    "extends": ["github>netlify/renovate-config:default", "helpers:pinGitHubActionDigests"],
+    "extends": [
+        "github>netlify/renovate-config:default",
+        "helpers:pinGitHubActionDigests"
+    ],
     "ignorePresets": [":prHourlyLimit2"],
-    "semanticCommits": true,
+    "semanticCommits": "enabled",
     "labels": ["dependencies, type: chore"],
-    "masterIssue": true
+    "dependencyDashboard": {
+        "enabled": true
+    }
 }
