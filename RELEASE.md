@@ -92,7 +92,9 @@ git commit -m "fixed the thing"
 git commit -m "fix: resolve authentication timeout issue"
 ```
 
-### Manual Release (if needed)
+### Manual Local Release (if needed)
+
+This will not publish to npm but can produce a release for you to use locally.
 
 ```bash
 # Build and copy to the releases folder for the current major version
