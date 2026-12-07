@@ -6,6 +6,8 @@ import { babel } from "@rollup/plugin-babel";
 const isLibBuild = process.env.BUILD_MODE === "lib";
 
 export default defineConfig({
+  // relative asset URLs: the demo build is served from / and from /v{major}/
+  base: "./",
   define: {
     "process.env.NODE_ENV": JSON.stringify(
       process.env.NODE_ENV || "development"
@@ -60,11 +62,15 @@ export default defineConfig({
           fileName: () => "netlify-identity-widget.js"
         },
         outDir: "build",
+        // both builds share build/ and run in parallel; prebuild clears it
+        emptyOutDir: false,
         sourcemap: true,
         minify: "terser"
       }
     : {
         outDir: "build",
+        // both builds share build/ and run in parallel; prebuild clears it
+        emptyOutDir: false,
         sourcemap: true,
         rollupOptions: {
           input: {
