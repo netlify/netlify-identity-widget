@@ -92,11 +92,15 @@ git commit -m "fixed the thing"
 git commit -m "fix: resolve authentication timeout issue"
 ```
 
-### Manual Release (if needed)
+### Manual Local Release (if needed)
+
+This will not publish to npm but can produce a release for you to use locally.
 
 ```bash
-# Build and copy to releases folder
-yarn release
+# Build and copy to a scratch folder, leaving the published releases/v{major}/ untouched
+npm run build && mkdir -p releases/unreleased && cp -r build/* releases/unreleased/
 ```
+
+`releases/unreleased/` is gitignored, so it never reaches the CDN.
 
 This is typically only needed for debugging - normal releases go through release-please.

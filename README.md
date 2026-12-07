@@ -127,7 +127,7 @@ Netlify Identity Widget also has a
 [module API](https://www.npmjs.com/package/netlify-identity-widget):
 
 ```bash
-yarn add netlify-identity-widget
+npm install netlify-identity-widget
 ```
 
 Import or require as usual:
