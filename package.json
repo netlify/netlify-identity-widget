@@ -47,7 +47,7 @@
     "terser": "^5.0.0",
     "typescript": "^5.8.0",
     "typescript-eslint": "^8.54.0",
-    "vite": "^7.0.0",
+    "vite": "^8.0.0",
     "vitest": "^4.0.18"
   },
   "homepage": "https://identity.netlify.com",
