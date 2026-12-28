@@ -1,7 +1,7 @@
 {
   "name": "netlify-identity-widget",
   "description": "Netlify Identity widget for easy integration",
-  "version": "2.0.4",
+  "version": "2.0.5",
   "author": "Matt Biilmann <matt@netlify.com>",
   "engines": {
     "node": ">=20"
@@ -31,7 +31,7 @@
     "eslint-config-prettier": "^10.0.0",
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-react": "^7.37.5",
-    "gotrue-js": "1.0.2",
+    "gotrue-js": "1.0.1",
     "husky": "^9.0.0",
     "jsdom": "^28.0.0",
     "knip": "^6.50.0",
